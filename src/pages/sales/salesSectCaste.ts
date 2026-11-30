@@ -96,8 +96,26 @@ export function parseSalesSectLabel(raw: string | null | undefined): string {
   return SECT_SET.has(value) ? value : ''
 }
 
+export function parseSalesSectLabels(raw: string[]): string[] {
+  const out: string[] = []
+  for (const value of raw) {
+    const parsed = parseSalesSectLabel(value)
+    if (parsed && !out.includes(parsed)) out.push(parsed)
+  }
+  return out
+}
+
 /** Returns the label if allowed; otherwise empty string (Any). */
 export function parseSalesCasteLabel(raw: string | null | undefined): string {
   const value = raw?.trim() ?? ''
   return CASTE_SET.has(value) ? value : ''
+}
+
+export function parseSalesCasteLabels(raw: string[]): string[] {
+  const out: string[] = []
+  for (const value of raw) {
+    const parsed = parseSalesCasteLabel(value)
+    if (parsed && !out.includes(parsed)) out.push(parsed)
+  }
+  return out
 }

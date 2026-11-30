@@ -13,6 +13,18 @@ export const ADMIN_SALES_STATUSES: AdminSalesStatus[] = [
 
 export const ADMIN_SALES_STATUS_FILTER_OPTIONS = ['ALL', ...ADMIN_SALES_STATUSES] as const
 
+export const ADMIN_SALES_OUTCOME_REASONS: AdminSalesOutcomeReason[] = [
+  'PRICE_ISSUE',
+  'NOT_LOOKING_NOW',
+  'WRONG_NUMBER',
+  'NO_RESPONSE',
+  'ALREADY_MARRIED',
+  'COMPETITOR',
+  'LANGUAGE_BARRIER',
+  'OTHER',
+]
+
+/** Exact match values for basicDetails.maritalStatus (case-sensitive). */
 export const SALES_MARITAL_STATUS_OPTIONS = [
   'Never Married',
   'Divorced',
@@ -27,6 +39,31 @@ const SALES_MARITAL_STATUS_SET = new Set<string>(SALES_MARITAL_STATUS_OPTIONS)
 export function parseSalesMaritalStatus(raw: string | null | undefined): string {
   if (!raw) return ''
   return SALES_MARITAL_STATUS_SET.has(raw) ? raw : ''
+}
+
+export function parseSalesMaritalStatuses(raw: string[]): string[] {
+  const out: string[] = []
+  for (const value of raw) {
+    const parsed = parseSalesMaritalStatus(value)
+    if (parsed && !out.includes(parsed)) out.push(parsed)
+  }
+  return out
+}
+
+/** Exact match values for basicDetails.gender. */
+export const SALES_GENDER_OPTIONS = ['Male', 'Female'] as const
+
+const SALES_GENDER_SET = new Set<string>(SALES_GENDER_OPTIONS)
+
+export function parseSalesGenders(raw: string[]): string[] {
+  const out: string[] = []
+  for (const value of raw) {
+    const trimmed = value?.trim()
+    if (trimmed && SALES_GENDER_SET.has(trimmed) && !out.includes(trimmed)) {
+      out.push(trimmed)
+    }
+  }
+  return out
 }
 
 /** Query filter for basicDetails.profileCreatedFor buckets (omit = Any). */
@@ -61,21 +98,10 @@ export function parseBioFilter(raw: string | null | undefined): '' | BioFilterOp
   return BIO_FILTER_SET.has(raw) ? (raw as BioFilterOption) : ''
 }
 
-export const ADMIN_SALES_OUTCOME_REASONS: AdminSalesOutcomeReason[] = [
-  'PRICE_ISSUE',
-  'NOT_LOOKING_NOW',
-  'WRONG_NUMBER',
-  'NO_RESPONSE',
-  'ALREADY_MARRIED',
-  'COMPETITOR',
-  'LANGUAGE_BARRIER',
-  'OTHER',
-]
-
 /** Summary card labels keyed without the `sales_` / `active_sales_` / `deleted_sales_` prefix. */
 export const SALES_SUMMARY_METRIC_LABELS: Record<string, string> = {
   total_leads: 'Total leads',
-  assigned_total: 'My leads',
+  assigned_total: 'Leads in CRM',
   live_pipeline: 'Live pipeline',
   call_remaining: 'Call remaining',
   in_process: 'In process',
@@ -103,7 +129,7 @@ export function statusRequiresOutcomeReason(status: AdminSalesStatus): boolean {
   return STATUSES_REQUIRING_OUTCOME_REASON.includes(status)
 }
 
-/** Include in GET /sales/leads only when a valid year (1900–2100) to avoid API 400 */
+/** Include in GET /sales/leads only when valid (1900–2100): maximum birth year, born on or before Dec 31 */
 export function birthYearForLeadsApi(raw: string): number | undefined {
   const t = raw.trim()
   if (!t) return undefined

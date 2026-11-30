@@ -9,7 +9,7 @@ import { claimedLeadActionLinkClass, claimedLeadRowClass } from '@/components/sa
 import { ListFiltersApplyBar } from '@/components/sales/ListFiltersApplyBar'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
-import { SearchableSelect } from '@/components/ui/SearchableSelect'
+import { MultiSelect } from '@/components/ui/MultiSelect'
 import { Select } from '@/components/ui/select'
 import { Skeleton } from '@/components/ui/skeleton'
 import type { AdminSalesStatus, VipLeadSort } from '@/api/types'
@@ -229,32 +229,26 @@ export default function VipCustomersPage() {
             </label>
             <label className="block min-w-0 text-sm text-slate-600">
               <span className="mb-1 block font-medium text-slate-800">Sect</span>
-              <Select
-                id="vip-filter-sect"
-                value={draft.sect}
-                onChange={(event) => patchDraft({ sect: event.target.value, page: 0 })}
-                aria-label="Filter by sect"
-              >
-                <option value="">Any</option>
-                {SALES_SECT_LABELS.map((label) => (
-                  <option key={label} value={label}>
-                    {label}
-                  </option>
-                ))}
-              </Select>
-            </label>
+                <MultiSelect
+                  id="vip-filter-sect"
+                  aria-label="Filter by sect"
+                  options={SALES_SECT_LABELS.map((label) => ({ value: label, label }))}
+                  value={draft.sect}
+                  onChange={(sect) => patchDraft({ sect, page: 0 })}
+                />
+              </label>
             <label className="block min-w-0 text-sm text-slate-600">
               <span className="mb-1 block font-medium text-slate-800">Caste</span>
-              <SearchableSelect
-                id="vip-filter-caste"
-                aria-label="Filter by caste"
-                options={SALES_CASTE_LABELS.map((label) => ({ value: label, label }))}
-                value={draft.caste}
-                placeholder="Search caste…"
-                emptyLabel="Any"
-                onChange={(caste) => patchDraft({ caste, page: 0 })}
-              />
-            </label>
+                <MultiSelect
+                  id="vip-filter-caste"
+                  aria-label="Filter by caste"
+                  searchable
+                  options={SALES_CASTE_LABELS.map((label) => ({ value: label, label }))}
+                  value={draft.caste}
+                  placeholder="Search caste…"
+                  onChange={(caste) => patchDraft({ caste, page: 0 })}
+                />
+              </label>
             <label className="block min-w-0 text-sm text-slate-600">
               <span className="mb-1 block font-medium text-slate-800">Sort</span>
               <Select

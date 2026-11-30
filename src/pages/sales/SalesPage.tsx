@@ -11,7 +11,6 @@ import { ListFiltersApplyBar } from '@/components/sales/ListFiltersApplyBar'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { MultiSelect } from '@/components/ui/MultiSelect'
-import { SearchableSelect } from '@/components/ui/SearchableSelect'
 import { Select } from '@/components/ui/select'
 import { Skeleton } from '@/components/ui/skeleton'
 import { GeoLocationFilters } from '@/components/geo/GeoLocationFilters'
@@ -24,6 +23,7 @@ import {
   ADMIN_SALES_STATUS_FILTER_OPTIONS,
   BIO_FILTER_OPTIONS,
   PROFILE_CREATED_FOR_FILTER_OPTIONS,
+  SALES_GENDER_OPTIONS,
   SALES_MARITAL_STATUS_OPTIONS,
   birthYearForLeadsApi,
   salesSummaryMetricLabel,
@@ -241,13 +241,13 @@ export default function SalesPage() {
                 </Select>
               </label>
               <label className="block min-w-0 text-sm text-slate-600">
-                <span className="mb-1 block font-medium text-slate-800">Gender (exact match)</span>
-                <Input
+                <span className="mb-1 block font-medium text-slate-800">Gender</span>
+                <MultiSelect
                   id="sales-filter-gender"
-                  placeholder="e.g. Male"
+                  aria-label="Filter by gender"
+                  options={SALES_GENDER_OPTIONS.map((label) => ({ value: label, label }))}
                   value={draft.gender}
-                  onChange={(event) => patchDraft({ gender: event.target.value, page: 0 })}
-                  aria-label="Filter by gender exact match"
+                  onChange={(gender) => patchDraft({ gender, page: 0 })}
                 />
               </label>
               <label className="block min-w-0 text-sm text-slate-600">
@@ -274,45 +274,33 @@ export default function SalesPage() {
               </label>
               <label className="block min-w-0 text-sm text-slate-600">
                 <span className="mb-1 block font-medium text-slate-800">Marital status</span>
-                <Select
+                <MultiSelect
                   id="sales-filter-marital-status"
-                  value={draft.maritalStatus}
-                  onChange={(event) => patchDraft({ maritalStatus: event.target.value, page: 0 })}
                   aria-label="Filter by marital status"
-                >
-                  <option value="">Any</option>
-                  {SALES_MARITAL_STATUS_OPTIONS.map((status) => (
-                    <option key={status} value={status}>
-                      {status}
-                    </option>
-                  ))}
-                </Select>
+                  options={SALES_MARITAL_STATUS_OPTIONS.map((status) => ({ value: status, label: status }))}
+                  value={draft.maritalStatus}
+                  onChange={(maritalStatus) => patchDraft({ maritalStatus, page: 0 })}
+                />
               </label>
               <label className="block min-w-0 text-sm text-slate-600">
                 <span className="mb-1 block font-medium text-slate-800">Sect</span>
-                <Select
+                <MultiSelect
                   id="sales-filter-sect"
-                  value={draft.sect}
-                  onChange={(event) => patchDraft({ sect: event.target.value, page: 0 })}
                   aria-label="Filter by sect"
-                >
-                  <option value="">Any</option>
-                  {SALES_SECT_LABELS.map((label) => (
-                    <option key={label} value={label}>
-                      {label}
-                    </option>
-                  ))}
-                </Select>
+                  options={SALES_SECT_LABELS.map((label) => ({ value: label, label }))}
+                  value={draft.sect}
+                  onChange={(sect) => patchDraft({ sect, page: 0 })}
+                />
               </label>
               <label className="block min-w-0 text-sm text-slate-600">
                 <span className="mb-1 block font-medium text-slate-800">Caste</span>
-                <SearchableSelect
+                <MultiSelect
                   id="sales-filter-caste"
                   aria-label="Filter by caste"
+                  searchable
                   options={SALES_CASTE_LABELS.map((label) => ({ value: label, label }))}
                   value={draft.caste}
                   placeholder="Search caste…"
-                  emptyLabel="Any"
                   onChange={(caste) => patchDraft({ caste, page: 0 })}
                 />
               </label>

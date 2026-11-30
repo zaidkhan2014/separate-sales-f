@@ -827,16 +827,16 @@ export interface SalesLeadsFilters {
   /** Same semantics as GET /users/search on user_profiles */
   profileStatus?: ProfileStatus
   accountStatus?: AccountStatus
-  /** Exact match on basicDetails.gender (trimmed) */
-  gender?: string
+  /** Multi-select exact match on basicDetails.gender */
+  gender?: string[]
   /** Calendar year 1900–2100; matches dateOfBirth ISO yyyy-MM-dd by year prefix */
   birthYear?: number
-  /** Exact match on basicDetails.maritalStatus (trimmed, case-sensitive) */
-  maritalStatus?: string
-  /** Exact match on faithPractice.sect (label) */
-  sect?: string
-  /** Exact match on faithPractice.caste (label) */
-  caste?: string
+  /** Multi-select exact match on basicDetails.maritalStatus */
+  maritalStatus?: string[]
+  /** Multi-select exact match on faithPractice.sect (label) */
+  sect?: string[]
+  /** Multi-select exact match on faithPractice.caste (label) */
+  caste?: string[]
   /** SELF | NON_SELF — omit for Any */
   profileCreatedFor?: ProfileCreatedForFilter
   /** AVAILABLE | NOT_AVAILABLE — omit for Any */
@@ -846,8 +846,8 @@ export interface SalesLeadsFilters {
   /** Exact labels; send as repeated query params */
   profession?: string[]
   country?: string
-  state?: string
-  city?: string
+  state?: string[]
+  city?: string[]
   /** Hardcoded band id e.g. INC_IN_30_40 — see salesIncomeBands.ts */
   minIncomeBandId?: string
   pool?: boolean
@@ -984,10 +984,10 @@ export interface VipLeadsFilters {
   followUpStart?: IsoInstant
   followUpEnd?: IsoInstant
   query?: string
-  /** Exact match on faithPractice.sect (label) */
-  sect?: string
-  /** Exact match on faithPractice.caste (label) */
-  caste?: string
+  /** Multi-select exact match on faithPractice.sect (label) */
+  sect?: string[]
+  /** Multi-select exact match on faithPractice.caste (label) */
+  caste?: string[]
   assignedToAdminId?: string
   assignedToMe?: boolean
   pool?: boolean

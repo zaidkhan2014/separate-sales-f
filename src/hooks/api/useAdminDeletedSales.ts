@@ -36,12 +36,13 @@ export function useAdminDeletedSalesLeads(filters: DeletedSalesLeadsFilters) {
   })
 }
 
+/** Pipeline cards for the signed-in employee only (the sales app never shows company-wide counts). */
 export function useAdminDeletedSalesSummary(filters: Pick<DeletedSalesLeadsFilters, 'start' | 'end'>) {
   return useQuery({
     queryKey: ['admin-deleted-sales-summary', filters],
     queryFn: async () => {
       const response = await adminClient.get<AdminMetricsResponse>(adminEndpoints.salesDeleted.summary, {
-        params: cleanQueryParams(filters),
+        params: cleanQueryParams({ ...filters, scope: 'self' }),
       })
       return response.data
     },
@@ -88,13 +89,13 @@ export function useAdminDeletedSalesActivities(userId: string | undefined, filte
   })
 }
 
-export function useAdminDeletedSalesAgentPerformance(filters: SalesAgentPerformanceFilters) {
+export function useAdminDeletedSalesAgentPerformance(filters: Pick<SalesAgentPerformanceFilters, 'start' | 'end'>) {
   return useQuery({
     queryKey: ['admin-deleted-sales-agent-performance', filters],
     queryFn: async () => {
       const response = await adminClient.get<AdminSalesAgentPerformanceResponse>(
         adminEndpoints.salesDeleted.agentPerformance,
-        { params: cleanQueryParams(filters) },
+        { params: cleanQueryParams({ ...filters, scope: 'self' }) },
       )
       return response.data
     },

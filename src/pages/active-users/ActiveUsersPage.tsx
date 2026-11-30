@@ -111,9 +111,6 @@ export default function ActiveUsersPage() {
     return Math.max(1, Math.ceil(total / PAGE_SIZE))
   }, [leadsQuery.data?.total])
 
-  const filteredTotalIsPageBound =
-    parsed.status !== 'ALL' || Boolean(filters.followUpStart) || Boolean(filters.followUpEnd)
-
   return (
     <section className="min-w-0 space-y-4">
       <PageHeader title="Active Users" description="Sales pipeline for users with recent daily activity (user_daily_activity)." />
@@ -518,19 +515,24 @@ export default function ActiveUsersPage() {
         </div>
       ) : null}
       {summaryQuery.data?.metrics?.length ? (
-        <div className="grid gap-3 md:grid-cols-3 xl:grid-cols-5">
-          {summaryQuery.data.metrics.map((metric) => (
-            <Card key={metric.key}>
-              <CardHeader className="pb-2">
-                <CardTitle className="text-xs uppercase text-slate-500">
-                  {salesSummaryMetricLabel(metric.key)}
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <p className="text-2xl font-semibold text-slate-900">{formatCompactNumber(metric.total)}</p>
-              </CardContent>
-            </Card>
-          ))}
+        <div className="space-y-2">
+          <h2 className="text-sm font-semibold text-slate-700">
+            My pipeline <span className="font-normal text-slate-500">(leads assigned to you, follow-ups in IST)</span>
+          </h2>
+          <div className="grid gap-3 md:grid-cols-3 xl:grid-cols-5">
+            {summaryQuery.data.metrics.map((metric) => (
+              <Card key={metric.key}>
+                <CardHeader className="pb-2">
+                  <CardTitle className="text-xs uppercase text-slate-500">
+                    {salesSummaryMetricLabel(metric.key)}
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-2xl font-semibold text-slate-900">{formatCompactNumber(metric.total)}</p>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
         </div>
       ) : null}
 
@@ -632,11 +634,6 @@ export default function ActiveUsersPage() {
           <p>
             Page {parsed.page + 1} of {totalPages}
           </p>
-          {filteredTotalIsPageBound ? (
-            <p className="text-xs">
-              Filtered totals are page-scoped by backend when status or follow-up filters are applied.
-            </p>
-          ) : null}
         </div>
         <div className="flex gap-2">
           <button

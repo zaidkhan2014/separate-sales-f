@@ -36,12 +36,13 @@ export function useAdminActiveSalesLeads(filters: ActiveSalesLeadsFilters) {
   })
 }
 
+/** Pipeline cards for the signed-in employee only (the sales app never shows company-wide counts). */
 export function useAdminActiveSalesSummary(filters: Pick<ActiveSalesLeadsFilters, 'start' | 'end'>) {
   return useQuery({
     queryKey: ['admin-active-sales-summary', filters],
     queryFn: async () => {
       const response = await adminClient.get<AdminMetricsResponse>(adminEndpoints.salesActive.summary, {
-        params: cleanQueryParams(filters),
+        params: cleanQueryParams({ ...filters, scope: 'self' }),
       })
       return response.data
     },
@@ -88,13 +89,13 @@ export function useAdminActiveSalesActivities(userId: string | undefined, filter
   })
 }
 
-export function useAdminActiveSalesAgentPerformance(filters: SalesAgentPerformanceFilters) {
+export function useAdminActiveSalesAgentPerformance(filters: Pick<SalesAgentPerformanceFilters, 'start' | 'end'>) {
   return useQuery({
     queryKey: ['admin-active-sales-agent-performance', filters],
     queryFn: async () => {
       const response = await adminClient.get<AdminSalesAgentPerformanceResponse>(
         adminEndpoints.salesActive.agentPerformance,
-        { params: cleanQueryParams(filters) },
+        { params: cleanQueryParams({ ...filters, scope: 'self' }) },
       )
       return response.data
     },

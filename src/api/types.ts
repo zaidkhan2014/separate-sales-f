@@ -659,19 +659,52 @@ export interface CreateAdminSalesCommunicationRequest {
   note?: string | null
 }
 
+/**
+ * Per-employee CRM metrics. Activity counts (claimed, calls, notes…) and convertedCount cover the requested
+ * [start, end) window; pipeline and follow-up counts are the employee's current snapshot (IST day buckets).
+ */
 export interface AdminSalesAgentPerformance {
   employeeId: string
-  name: string
+  name: string | null
+  role: string | null
+  staffStatus: string | null
   claimedCount: number
   callsCount: number
   interestedCount: number
   convertedCount: number
   overdueFollowUps: number
   avgMinutesToFirstCall: number | null
+  assignedLeads: number
+  livePipelineCount: number
+  /** convertedCount among currently assigned leads / assignedLeads × 100; null when nothing assigned */
+  conversionRate: number | null
+  statusCounts: Partial<Record<AdminSalesStatus, number>>
+  dueTodayFollowUps: number
+  upcomingFollowUps: number
+  notesAdded: number
+  statusChanges: number
+  followUpsSet: number
+  communicationsLogged: number
+  releasedCount: number
+  lastActivityAt: IsoInstant | null
 }
 
 export interface AdminSalesAgentPerformanceResponse {
+  start: IsoInstant | null
+  end: IsoInstant | null
+  /** Follow-up buckets are computed in this zone (Asia/Kolkata) */
+  timezone: string
   items: AdminSalesAgentPerformance[]
+}
+
+/** `self` = current employee, `all` = every employee (managers), `employee` = one employeeId (managers). */
+export type SalesMetricsScope = 'self' | 'all' | 'employee'
+
+export interface SalesSummaryFilters {
+  start?: IsoInstant
+  end?: IsoInstant
+  scope?: SalesMetricsScope
+  employeeId?: string
 }
 
 export interface AdminSalesSavedViewSummary {
@@ -850,6 +883,7 @@ export interface SalesFollowUpsFilters {
 export interface SalesAgentPerformanceFilters {
   start?: IsoInstant
   end?: IsoInstant
+  scope?: SalesMetricsScope
   employeeId?: string
 }
 

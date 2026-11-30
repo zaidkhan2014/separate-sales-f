@@ -569,7 +569,7 @@ export default function SalesPage() {
                   <th className="px-3 py-2">Profession</th>
                   <th className="px-3 py-2">Bio</th>
                   <th className="px-3 py-2">Account status</th>
-                  <th className="px-3 py-2">Assigned</th>
+                  <th className="px-3 py-2">Already claimed</th>
                   <th className="px-3 py-2">Score</th>
                   <th className="px-3 py-2">Income</th>
                   <th className="px-3 py-2">Age</th>
@@ -583,7 +583,7 @@ export default function SalesPage() {
               </thead>
               <tbody>
                 {leadsQuery.data.items.map((lead) => (
-                  <tr key={lead.userId} className="border-t border-slate-100 align-top">
+                  <tr key={lead.userId} className={`border-t border-slate-100 align-top${lead.alreadyClaimed ? " opacity-50 text-slate-400" : ""}`}>
                     <td className="px-3 py-2">
                       <LeadUserLabel userId={lead.userId} label={lead.fullName ?? lead.userId} />
                     </td>
@@ -604,7 +604,7 @@ export default function SalesPage() {
                       <BioCell bio={lead.bio} />
                     </td>
                     <td className="px-3 py-2">{lead.accountStatus ?? '—'}</td>
-                    <td className="px-3 py-2">{lead.assignedToAdminId ?? '--'}</td>
+                    <td className="px-3 py-2">{lead.alreadyClaimed ? 'Yes' : '--'}</td>
                     <td className="px-3 py-2">{lead.leadScore ?? '--'}</td>
                     <td className="px-3 py-2">{lead.incomeLabel ?? '--'}</td>
                     <td className="px-3 py-2">{lead.age ?? '--'}</td>

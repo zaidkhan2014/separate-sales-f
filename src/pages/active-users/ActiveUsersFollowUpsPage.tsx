@@ -88,19 +88,19 @@ export default function ActiveUsersFollowUpsPage() {
                 <tr>
                   <th className="px-3 py-2">Lead</th>
                   <th className="px-3 py-2">Status</th>
-                  <th className="px-3 py-2">Assigned</th>
+                  <th className="px-3 py-2">Already claimed</th>
                   <th className="px-3 py-2">Follow-up</th>
                   <th className="px-3 py-2">Action</th>
                 </tr>
               </thead>
               <tbody>
                 {query.data.items.map((lead) => (
-                  <tr key={lead.userId} className="border-t border-slate-100">
+                  <tr key={lead.userId} className={`border-t border-slate-100${lead.alreadyClaimed ? " opacity-50 text-slate-400" : ""}`}>
                     <td className="px-3 py-2">
                       <LeadUserLabel userId={lead.userId} label={lead.fullName ?? lead.userId} />
                     </td>
                     <td className="px-3 py-2">{lead.salesStatus}</td>
-                    <td className="px-3 py-2">{lead.assignedToAdminId ?? '--'}</td>
+                    <td className="px-3 py-2">{lead.alreadyClaimed ? 'Yes' : '--'}</td>
                     <td className="px-3 py-2">{formatDateTime(lead.followUpAt)}</td>
                     <td className="px-3 py-2">
                       <Link className="underline" to={routes.activeUsersLeadDetail(lead.userId)}>

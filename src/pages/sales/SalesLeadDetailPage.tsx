@@ -130,11 +130,13 @@ export default function SalesLeadDetailPage() {
   const photoAlt = displayName ? `Profile photo for ${displayName}` : 'Profile photo'
 
   const showOutcomeReason = statusRequiresOutcomeReason(status)
+  const alreadyClaimed = Boolean(query.data?.alreadyClaimed)
+  const writeLocked = alreadyClaimed && !canAssign
   const canClaim =
     query.data &&
     (query.data.salesStatus === 'CALL_REMAINING' || query.data.salesStatus === 'IN_PROCESS') &&
-    !query.data.assignedToAdminId
-  const canRelease = Boolean(query.data?.assignedToAdminId)
+    !alreadyClaimed
+  const canRelease = Boolean(query.data?.assignedToAdminId) && (!alreadyClaimed || canAssign)
 
   async function runAction(action: () => Promise<unknown>) {
     setActionError(null)
@@ -177,6 +179,14 @@ export default function SalesLeadDetailPage() {
             </Button>
           </div>
 
+          {alreadyClaimed ? (
+            <Alert className="border-amber-200 bg-amber-50 text-amber-900">
+              {writeLocked
+                ? 'Already claimed — profile is view-only. You cannot edit this lead.'
+                : 'Already claimed by another agent.'}
+            </Alert>
+          ) : null}
+
           <div className="flex min-w-0 flex-col gap-6 lg:flex-row lg:items-start">
             <div className="mx-auto w-full max-w-full min-w-0 shrink-0 overflow-hidden rounded-2xl border border-slate-200 bg-slate-50 sm:max-w-md lg:mx-0 lg:w-80">
               <div className="aspect-square w-full">
@@ -198,7 +208,7 @@ export default function SalesLeadDetailPage() {
                   <Row label="User ID" value={<LeadUserLabel userId={query.data.profile.userId} />} />
                   <Row label="Sales status" value={query.data.salesStatus} />
                   <Row label="Lead score" value={String(query.data.leadScore ?? '--')} />
-                  <Row label="Assigned to" value={query.data.assignedToAdminId ?? '--'} />
+                  <Row label="Already claimed" value={query.data.alreadyClaimed ? 'Yes' : '--'} />
                   <Row label="Claimed at" value={formatDateTime(query.data.claimedAt)} />
                   <Row label="Outcome reason" value={query.data.outcomeReason ?? '--'} />
                   <Row label="Converted at" value={formatDateTime(query.data.convertedAt)} />
@@ -253,7 +263,7 @@ export default function SalesLeadDetailPage() {
                 <Select
                   value={status}
                   onChange={(event) => setStatus(event.target.value as AdminSalesStatus)}
-                  disabled={isBusy}
+                  disabled={isBusy || writeLocked}
                 >
                   {ADMIN_SALES_STATUSES.map((item) => (
                     <option key={item} value={item}>
@@ -265,7 +275,7 @@ export default function SalesLeadDetailPage() {
                   <Select
                     value={outcomeReason}
                     onChange={(event) => setOutcomeReason(event.target.value as AdminSalesOutcomeReason)}
-                    disabled={isBusy}
+                    disabled={isBusy || writeLocked}
                     aria-label="Outcome reason"
                   >
                     <option value="">Select outcome reason…</option>
@@ -280,14 +290,14 @@ export default function SalesLeadDetailPage() {
                   type="datetime-local"
                   value={lastCalledAt}
                   onChange={(event) => setLastCalledAt(event.target.value)}
-                  disabled={isBusy}
+                  disabled={isBusy || writeLocked}
                   aria-label="Last called at"
                 />
                 <p className="text-xs text-slate-500">
                   Leave last called empty for ALREADY_CALLED or CALL_NOT_PICKED — server stamps current time.
                 </p>
                 <Button
-                  disabled={isBusy || (showOutcomeReason && !outcomeReason)}
+                  disabled={isBusy || writeLocked || (showOutcomeReason && !outcomeReason)}
                   onClick={() =>
                     runAction(() =>
                       updateStatus.mutateAsync({
@@ -305,13 +315,13 @@ export default function SalesLeadDetailPage() {
                   placeholder="Write note"
                   value={note}
                   onChange={(event) => setNote(event.target.value)}
-                  disabled={isBusy}
+                  disabled={isBusy || writeLocked}
                 />
                 <p className="text-xs text-slate-500">
                   Notes are saved as employeeId: <strong>{employeeId ?? '(sign in as staff)'}</strong>
                 </p>
                 <Button
-                  disabled={isBusy || note.trim().length === 0}
+                  disabled={isBusy || writeLocked || note.trim().length === 0}
                   onClick={() =>
                     runAction(() =>
                       updateNote.mutateAsync({
@@ -328,12 +338,12 @@ export default function SalesLeadDetailPage() {
                   type="datetime-local"
                   value={followUpAt}
                   onChange={(event) => setFollowUpAt(event.target.value)}
-                  disabled={isBusy}
+                  disabled={isBusy || writeLocked}
                   aria-label="Follow-up at"
                 />
                 <div className="flex gap-2">
                   <Button
-                    disabled={isBusy}
+                    disabled={isBusy || writeLocked}
                     onClick={() =>
                       runAction(() =>
                         updateFollowUp.mutateAsync({
@@ -345,7 +355,7 @@ export default function SalesLeadDetailPage() {
                     Save Follow-up
                   </Button>
                   <Button
-                    disabled={isBusy}
+                    disabled={isBusy || writeLocked}
                     variant="outline"
                     onClick={() => runAction(() => updateFollowUp.mutateAsync({ followUpAt: null }))}
                   >
@@ -359,10 +369,10 @@ export default function SalesLeadDetailPage() {
                       placeholder="Assign to employeeId (empty to unassign)"
                       value={assignEmployeeId}
                       onChange={(event) => setAssignEmployeeId(event.target.value)}
-                      disabled={isBusy}
+                      disabled={isBusy || writeLocked}
                     />
                     <Button
-                      disabled={isBusy}
+                      disabled={isBusy || writeLocked}
                       variant="outline"
                       onClick={() =>
                         runAction(() =>
@@ -383,18 +393,18 @@ export default function SalesLeadDetailPage() {
                     placeholder="Template name"
                     value={whatsappTemplate}
                     onChange={(event) => setWhatsappTemplate(event.target.value)}
-                    disabled={isBusy}
+                    disabled={isBusy || writeLocked}
                   />
                   <Input
                     className="mt-2"
                     placeholder="Note"
                     value={whatsappNote}
                     onChange={(event) => setWhatsappNote(event.target.value)}
-                    disabled={isBusy}
+                    disabled={isBusy || writeLocked}
                   />
                   <Button
                     className="mt-2"
-                    disabled={isBusy || !whatsappTemplate.trim()}
+                    disabled={isBusy || writeLocked || !whatsappTemplate.trim()}
                     variant="outline"
                     onClick={() =>
                       runAction(() =>

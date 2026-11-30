@@ -492,6 +492,7 @@ export interface AdminSalesLeadSummary {
   lastCalledAt: IsoInstant | null
   assignedToAdminId: string | null
   claimedAt: IsoInstant | null
+  alreadyClaimed: boolean
   outcomeReason: AdminSalesOutcomeReason | null
   convertedAt: IsoInstant | null
   leadScore: number
@@ -528,6 +529,7 @@ export interface AdminSalesLeadDetailResponse {
   lastCalledAt: IsoInstant | null
   assignedToAdminId: string | null
   claimedAt: IsoInstant | null
+  alreadyClaimed: boolean
   outcomeReason: AdminSalesOutcomeReason | null
   convertedAt: IsoInstant | null
   leadScore: number
@@ -582,6 +584,7 @@ export interface AdminDeletedSalesLeadSummary {
   lastCalledAt: IsoInstant | null
   assignedToAdminId: string | null
   claimedAt: IsoInstant | null
+  alreadyClaimed: boolean
   outcomeReason: AdminSalesOutcomeReason | null
   convertedAt: IsoInstant | null
   leadScore: number
@@ -917,6 +920,7 @@ export interface AdminVipLeadSummary {
   lastCalledAt: IsoInstant | null
   assignedToAdminId: string | null
   claimedAt: IsoInstant | null
+  alreadyClaimed: boolean
   outcomeReason: AdminSalesOutcomeReason | null
   convertedAt: IsoInstant | null
   requestedAt: IsoInstant | null
@@ -957,6 +961,7 @@ export interface AdminVipLeadDetailResponse {
   lastCalledAt: IsoInstant | null
   assignedToAdminId: string | null
   claimedAt: IsoInstant | null
+  alreadyClaimed: boolean
   outcomeReason: AdminSalesOutcomeReason | null
   convertedAt: IsoInstant | null
   requestedAt: IsoInstant | null

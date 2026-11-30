@@ -4,6 +4,7 @@ import { EmptyState } from '@/components/common/EmptyState'
 import { PageHeader } from '@/components/common/PageHeader'
 import { QueryFeedback } from '@/components/common/QueryFeedback'
 import { LeadUserLabel } from '@/components/common/LeadUserLabel'
+import { claimedLeadActionLinkClass, claimedLeadRowClass } from '@/components/sales/leadRowStyles'
 import { Card, CardContent } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useAdminSalesFollowUps } from '@/hooks/api/useAdminSales'
@@ -95,15 +96,22 @@ export default function SalesFollowUpsPage() {
               </thead>
               <tbody>
                 {query.data.items.map((lead) => (
-                  <tr key={lead.userId} className={`border-t border-slate-100${lead.alreadyClaimed ? " opacity-50 text-slate-400" : ""}`}>
+                  <tr
+                    key={lead.userId}
+                    className={cn('border-t border-slate-100', claimedLeadRowClass(lead.alreadyClaimed))}
+                  >
                     <td className="px-3 py-2">
-                      <LeadUserLabel userId={lead.userId} label={lead.fullName ?? lead.userId} />
+                      <LeadUserLabel
+                        userId={lead.userId}
+                        label={lead.fullName ?? lead.userId}
+                        subscribed={lead.subscribed}
+                      />
                     </td>
                     <td className="px-3 py-2">{lead.salesStatus}</td>
                     <td className="px-3 py-2">{lead.alreadyClaimed ? 'Yes' : '--'}</td>
                     <td className="px-3 py-2">{formatDateTime(lead.followUpAt)}</td>
                     <td className="px-3 py-2">
-                      <Link className="underline" to={routes.leadDetail(lead.userId)}>
+                      <Link className={claimedLeadActionLinkClass} to={routes.leadDetail(lead.userId)}>
                         Open
                       </Link>
                     </td>

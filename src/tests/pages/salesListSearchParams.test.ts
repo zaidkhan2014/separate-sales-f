@@ -27,7 +27,6 @@ describe('salesListSearchParams', () => {
       page: 2,
       accountStatus: 'ANY' as const,
       profileStatus: 'PENDING' as const,
-      subscribedTri: 'true' as const,
       verifiedTri: 'false' as const,
       gender: 'Male',
       birthYear: '2000',

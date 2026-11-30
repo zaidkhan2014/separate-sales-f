@@ -5,6 +5,7 @@ import { PageHeader } from '@/components/common/PageHeader'
 import { QueryFeedback } from '@/components/common/QueryFeedback'
 import { VipLeadLink } from '@/components/common/VipLeadLink'
 import { LeadPhotoThumb } from '@/components/sales/LeadPhotoThumb'
+import { claimedLeadActionLinkClass, claimedLeadRowClass } from '@/components/sales/leadRowStyles'
 import { ListFiltersApplyBar } from '@/components/sales/ListFiltersApplyBar'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
@@ -336,9 +337,16 @@ export default function VipCustomersPage() {
               </thead>
               <tbody>
                 {leadsQuery.data.items.map((lead) => (
-                  <tr key={lead.userId} className={`border-t border-slate-100 align-top${lead.alreadyClaimed ? " opacity-50 text-slate-400" : ""}`}>
+                  <tr
+                    key={lead.userId}
+                    className={cn('border-t border-slate-100 align-top', claimedLeadRowClass(lead.alreadyClaimed))}
+                  >
                     <td className="px-3 py-2">
-                      <VipLeadLink userId={lead.userId} label={lead.fullName ?? lead.userId} />
+                      <VipLeadLink
+                        userId={lead.userId}
+                        label={lead.fullName ?? lead.userId}
+                        subscribed={lead.subscribed}
+                      />
                     </td>
                     <td className="px-3 py-2">
                       <LeadPhotoThumb
@@ -385,7 +393,7 @@ export default function VipCustomersPage() {
                     <td className="px-3 py-2">{formatDateTime(lead.followUpAt)}</td>
                     <td className="px-3 py-2">
                       <Link
-                        className="underline"
+                        className={claimedLeadActionLinkClass}
                         to={routes.vipLeadDetail(lead.userId)}
                         state={{ vipListSearch: location.search }}
                       >

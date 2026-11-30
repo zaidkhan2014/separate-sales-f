@@ -30,7 +30,6 @@ export default function UsersPage() {
   const [bioModerationStatus, setBioModerationStatus] = useState<'' | BioModerationStatus>('')
   const [accountStatus, setAccountStatus] = useState<'' | AccountStatus>('')
   const [gender, setGender] = useState('')
-  const [subscribed, setSubscribed] = useState('')
   const [createdStart, setCreatedStart] = useState('')
   const [createdEnd, setCreatedEnd] = useState('')
   const [page, setPage] = useState(0)
@@ -42,7 +41,6 @@ export default function UsersPage() {
     bioModerationStatus: bioModerationStatus || undefined,
     accountStatus: accountStatus || undefined,
     gender: gender || undefined,
-    subscribed: subscribed === '' ? undefined : subscribed === 'true',
     createdStart: toUtcIso(createdStart),
     createdEnd: toUtcIso(createdEnd),
     page,
@@ -105,11 +103,6 @@ export default function UsersPage() {
             <option value="BANNED">BANNED</option>
           </Select>
           <Input placeholder="Gender" value={gender} onChange={(event) => setGender(event.target.value)} />
-          <Select value={subscribed} onChange={(event) => setSubscribed(event.target.value)}>
-            <option value="">Subscribed: Any</option>
-            <option value="true">Subscribed: Yes</option>
-            <option value="false">Subscribed: No</option>
-          </Select>
           <Input
             type="datetime-local"
             placeholder="Created start"

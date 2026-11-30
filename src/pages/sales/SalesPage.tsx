@@ -6,6 +6,7 @@ import { QueryFeedback } from '@/components/common/QueryFeedback'
 import { LeadUserLabel } from '@/components/common/LeadUserLabel'
 import { BioCell } from '@/components/sales/BioCell'
 import { LeadPhotoThumb } from '@/components/sales/LeadPhotoThumb'
+import { claimedLeadActionLinkClass, claimedLeadRowClass } from '@/components/sales/leadRowStyles'
 import { ListFiltersApplyBar } from '@/components/sales/ListFiltersApplyBar'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
@@ -407,24 +408,6 @@ export default function SalesPage() {
                 </span>
               </label>
               <label className="block min-w-0 text-sm text-slate-600">
-                <span className="mb-1 block font-medium text-slate-800">Subscribed</span>
-                <Select
-                  id="sales-filter-subscribed"
-                  value={draft.subscribedTri}
-                  onChange={(event) => {
-                    patchDraft({
-                      subscribedTri: event.target.value as SalesListUrlState['subscribedTri'],
-                      page: 0,
-                    })
-                  }}
-                  aria-label="Filter by subscribed"
-                >
-                  <option value="">Any</option>
-                  <option value="true">Yes</option>
-                  <option value="false">No</option>
-                </Select>
-              </label>
-              <label className="block min-w-0 text-sm text-slate-600">
                 <span className="mb-1 block font-medium text-slate-800">Verified profile</span>
                 <Select
                   id="sales-filter-verified"
@@ -583,9 +566,16 @@ export default function SalesPage() {
               </thead>
               <tbody>
                 {leadsQuery.data.items.map((lead) => (
-                  <tr key={lead.userId} className={`border-t border-slate-100 align-top${lead.alreadyClaimed ? " opacity-50 text-slate-400" : ""}`}>
+                  <tr
+                    key={lead.userId}
+                    className={cn('border-t border-slate-100 align-top', claimedLeadRowClass(lead.alreadyClaimed))}
+                  >
                     <td className="px-3 py-2">
-                      <LeadUserLabel userId={lead.userId} label={lead.fullName ?? lead.userId} />
+                      <LeadUserLabel
+                        userId={lead.userId}
+                        label={lead.fullName ?? lead.userId}
+                        subscribed={lead.subscribed}
+                      />
                     </td>
                     <td className="px-3 py-2 whitespace-nowrap">{lead.phone ?? '—'}</td>
                     <td className="px-3 py-2 whitespace-nowrap">{formatDateTime(lead.createdAt)}</td>
@@ -615,7 +605,7 @@ export default function SalesPage() {
                     <td className="px-3 py-2">{formatDateTime(lead.followUpAt)}</td>
                     <td className="px-3 py-2">
                       <Link
-                        className="underline"
+                        className={claimedLeadActionLinkClass}
                         to={routes.leadDetail(lead.userId)}
                         state={{ salesListSearch: location.search }}
                       >

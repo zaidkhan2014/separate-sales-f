@@ -188,7 +188,6 @@ export interface UserSearchFilters {
   bioModerationStatus?: BioModerationStatus
   accountStatus?: AccountStatus
   gender?: string
-  subscribed?: boolean
   createdStart?: IsoInstant
   createdEnd?: IsoInstant
   page?: number
@@ -856,7 +855,6 @@ export interface SalesLeadsFilters {
   assignedToAdminId?: string
   assignedToMe?: boolean
   sort?: 'leadScore'
-  subscribed?: boolean
   verifiedProfile?: boolean
   page?: number
   size?: number

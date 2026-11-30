@@ -28,13 +28,13 @@ describe('salesListSearchParams', () => {
       accountStatus: 'ANY' as const,
       profileStatus: 'PENDING' as const,
       verifiedTri: 'false' as const,
-      gender: 'Male',
+      gender: ['Male'],
       birthYear: '2000',
-      maritalStatus: 'Never Married',
+      maritalStatus: ['Never Married'],
       country: 'India',
       countryIso: 'IN',
-      state: 'Uttar Pradesh',
-      city: 'Lucknow',
+      state: ['Uttar Pradesh'],
+      city: ['Lucknow'],
       pool: 'true' as const,
       sort: 'leadScore' as const,
     }
@@ -45,7 +45,7 @@ describe('salesListSearchParams', () => {
     const state = {
       ...defaultSalesListUrlState(),
       birthYear: '1995',
-      maritalStatus: 'Divorced',
+      maritalStatus: ['Divorced'],
     }
     expect(roundTrip(state)).toEqual(state)
   })
@@ -81,38 +81,42 @@ describe('salesListSearchParams', () => {
   })
 
   it('accepts known marital statuses and rejects unknown', () => {
-    expect(parseSalesListSearchParams(new URLSearchParams('maritalStatus=Never%20Married')).maritalStatus).toBe(
-      'Never Married',
-    )
-    expect(parseSalesListSearchParams(new URLSearchParams('maritalStatus=Separated')).maritalStatus).toBe(
+    expect(
+      parseSalesListSearchParams(new URLSearchParams('maritalStatus=Never%20Married')).maritalStatus,
+    ).toEqual(['Never Married'])
+    expect(parseSalesListSearchParams(new URLSearchParams('maritalStatus=Separated')).maritalStatus).toEqual([
       'Separated',
-    )
-    expect(parseSalesListSearchParams(new URLSearchParams('maritalStatus=Never%20married')).maritalStatus).toBe('')
+    ])
+    expect(
+      parseSalesListSearchParams(new URLSearchParams('maritalStatus=Never%20married')).maritalStatus,
+    ).toEqual([])
   })
 
   it('round-trips sect and caste labels in URL', () => {
     const state = {
       ...defaultSalesListUrlState(),
-      sect: 'Sunni (Hanafi)',
-      caste: 'Ansari',
+      sect: ['Sunni (Hanafi)'],
+      caste: ['Ansari'],
     }
     expect(roundTrip(state)).toEqual(state)
   })
 
   it('accepts known sect/caste labels and rejects unknown', () => {
-    expect(parseSalesListSearchParams(new URLSearchParams('sect=Sunni%20(Hanafi)')).sect).toBe('Sunni (Hanafi)')
-    expect(parseSalesListSearchParams(new URLSearchParams('caste=Ansari')).caste).toBe('Ansari')
-    expect(parseSalesListSearchParams(new URLSearchParams('sect=UnknownSect')).sect).toBe('')
-    expect(parseSalesListSearchParams(new URLSearchParams('caste=unknown-slug')).caste).toBe('')
+    expect(parseSalesListSearchParams(new URLSearchParams('sect=Sunni%20(Hanafi)')).sect).toEqual([
+      'Sunni (Hanafi)',
+    ])
+    expect(parseSalesListSearchParams(new URLSearchParams('caste=Ansari')).caste).toEqual(['Ansari'])
+    expect(parseSalesListSearchParams(new URLSearchParams('sect=UnknownSect')).sect).toEqual([])
+    expect(parseSalesListSearchParams(new URLSearchParams('caste=unknown-slug')).caste).toEqual([])
   })
 
   it('maps sect/caste to API filters and omits Any', () => {
     expect(
       salesListStateToApiFilters(
-        { ...defaultSalesListUrlState(), sect: 'Shia', caste: 'Syed' },
+        { ...defaultSalesListUrlState(), sect: ['Shia'], caste: ['Syed'] },
         20,
       ),
-    ).toMatchObject({ sect: 'Shia', caste: 'Syed' })
+    ).toMatchObject({ sect: ['Shia'], caste: ['Syed'] })
     expect(salesListStateToApiFilters(defaultSalesListUrlState(), 20).sect).toBeUndefined()
     expect(salesListStateToApiFilters(defaultSalesListUrlState(), 20).caste).toBeUndefined()
   })
@@ -123,14 +127,14 @@ describe('salesListSearchParams', () => {
         ...defaultSalesListUrlState(),
         country: 'India',
         countryIso: 'IN',
-        state: 'Uttar Pradesh',
-        city: 'Lucknow',
+        state: ['Uttar Pradesh'],
+        city: ['Lucknow'],
       },
       20,
     )
     expect(api.country).toBe('India')
-    expect(api.state).toBe('Uttar Pradesh')
-    expect(api.city).toBe('Lucknow')
+    expect(api.state).toEqual(['Uttar Pradesh'])
+    expect(api.city).toEqual(['Lucknow'])
     expect(api).not.toHaveProperty('countryIso')
   })
 
@@ -138,31 +142,27 @@ describe('salesListSearchParams', () => {
     const parsed = parseSalesListSearchParams(new URLSearchParams('countryIso=IN&state=Uttar%20Pradesh'))
     expect(parsed.countryIso).toBe('IN')
     expect(parsed.country).toBe('India')
-    expect(parsed.state).toBe('Uttar Pradesh')
+    expect(parsed.state).toEqual(['Uttar Pradesh'])
   })
 
-  it('preserves multi-word and trailing-space state/city while typing', () => {
-    const midType = {
+  it('round-trips multi-value state/city in URL', () => {
+    const state = {
       ...defaultSalesListUrlState(),
-      state: 'Uttar ',
-      city: 'New ',
+      state: ['Uttar Pradesh', 'Maharashtra'],
+      city: ['Lucknow', 'Mumbai'],
     }
-    expect(toSalesListSearchParams(midType).get('state')).toBe('Uttar ')
-    expect(toSalesListSearchParams(midType).get('city')).toBe('New ')
-    expect(roundTrip(midType)).toEqual(midType)
+    const params = toSalesListSearchParams(state)
+    expect(params.getAll('state')).toEqual(['Uttar Pradesh', 'Maharashtra'])
+    expect(params.getAll('city')).toEqual(['Lucknow', 'Mumbai'])
+    expect(roundTrip(state)).toEqual(state)
   })
 
-  it('trims state/city when mapping to API filters', () => {
-    const api = salesListStateToApiFilters(
-      {
-        ...defaultSalesListUrlState(),
-        state: 'Uttar Pradesh ',
-        city: ' New Delhi',
-      },
-      20,
+  it('trims blank state/city entries when parsing URL', () => {
+    const parsed = parseSalesListSearchParams(
+      new URLSearchParams('state=Uttar%20Pradesh&state=%20&city=Lucknow&city='),
     )
-    expect(api.state).toBe('Uttar Pradesh')
-    expect(api.city).toBe('New Delhi')
+    expect(parsed.state).toEqual(['Uttar Pradesh'])
+    expect(parsed.city).toEqual(['Lucknow'])
   })
 
   it('preserves out-of-range birthYear string from URL', () => {

@@ -22,7 +22,7 @@ describe('deletedAccountsListSearchParams', () => {
     const state = {
       ...defaultDeletedAccountsListUrlState(),
       status: 'INTERESTED' as const,
-      gender: 'Female',
+      gender: ['Female'],
       birthYear: '2000',
       minIncomeBandId: 'INC_IN_30_40',
       pool: 'true' as const,
@@ -53,38 +53,34 @@ describe('deletedAccountsListSearchParams', () => {
     const api = deletedAccountsListStateToApiFilters(
       {
         ...defaultDeletedAccountsListUrlState(),
-        gender: 'Male',
+        gender: ['Male'],
         status: 'CALL_REMAINING',
       },
       20,
     )
     expect(api).not.toHaveProperty('accountStatus')
-    expect(api.gender).toBe('Male')
+    expect(api.gender).toEqual(['Male'])
     expect(api.status).toBe('CALL_REMAINING')
   })
 
-  it('preserves multi-word and trailing-space state/city while typing', () => {
-    const midType = {
+  it('round-trips multi-value state/city in URL', () => {
+    const state = {
       ...defaultDeletedAccountsListUrlState(),
-      state: 'Uttar ',
-      city: 'New ',
+      state: ['Uttar Pradesh', 'Maharashtra'],
+      city: ['Lucknow', 'Mumbai'],
     }
-    expect(toDeletedAccountsListSearchParams(midType).get('state')).toBe('Uttar ')
-    expect(toDeletedAccountsListSearchParams(midType).get('city')).toBe('New ')
-    expect(roundTrip(midType)).toEqual(midType)
+    const params = toDeletedAccountsListSearchParams(state)
+    expect(params.getAll('state')).toEqual(['Uttar Pradesh', 'Maharashtra'])
+    expect(params.getAll('city')).toEqual(['Lucknow', 'Mumbai'])
+    expect(roundTrip(state)).toEqual(state)
   })
 
-  it('trims state/city when mapping to API filters', () => {
-    const api = deletedAccountsListStateToApiFilters(
-      {
-        ...defaultDeletedAccountsListUrlState(),
-        state: 'Uttar Pradesh ',
-        city: ' New Delhi',
-      },
-      20,
+  it('trims blank state/city entries when parsing URL', () => {
+    const parsed = parseDeletedAccountsListSearchParams(
+      new URLSearchParams('state=Uttar%20Pradesh&state=%20&city=Lucknow&city='),
     )
-    expect(api.state).toBe('Uttar Pradesh')
-    expect(api.city).toBe('New Delhi')
+    expect(parsed.state).toEqual(['Uttar Pradesh'])
+    expect(parsed.city).toEqual(['Lucknow'])
   })
 
   it('round-trips country + countryIso and maps country to API', () => {
@@ -92,9 +88,9 @@ describe('deletedAccountsListSearchParams', () => {
       ...defaultDeletedAccountsListUrlState(),
       country: 'India',
       countryIso: 'IN',
-      state: 'Uttar Pradesh',
-      city: 'Lucknow',
-      maritalStatus: 'Widowed',
+      state: ['Uttar Pradesh'],
+      city: ['Lucknow'],
+      maritalStatus: ['Widowed'],
     }
     expect(roundTrip(state)).toEqual(state)
     const api = deletedAccountsListStateToApiFilters(state, 20)
@@ -143,20 +139,20 @@ describe('deletedAccountsListSearchParams', () => {
   it('round-trips sect and caste labels and maps to API; omits Any', () => {
     const state = {
       ...defaultDeletedAccountsListUrlState(),
-      sect: 'Sunni (Hanafi)',
-      caste: 'Ansari',
+      sect: ['Sunni (Hanafi)'],
+      caste: ['Ansari'],
     }
     expect(roundTrip(state)).toEqual(state)
     expect(deletedAccountsListStateToApiFilters(state, 20)).toMatchObject({
-      sect: 'Sunni (Hanafi)',
-      caste: 'Ansari',
+      sect: ['Sunni (Hanafi)'],
+      caste: ['Ansari'],
     })
     expect(deletedAccountsListStateToApiFilters(defaultDeletedAccountsListUrlState(), 20).sect).toBeUndefined()
     expect(deletedAccountsListStateToApiFilters(defaultDeletedAccountsListUrlState(), 20).caste).toBeUndefined()
   })
 
   it('rejects unknown sect/caste values', () => {
-    expect(parseDeletedAccountsListSearchParams(new URLSearchParams('sect=Nope')).sect).toBe('')
-    expect(parseDeletedAccountsListSearchParams(new URLSearchParams('caste=slug-id')).caste).toBe('')
+    expect(parseDeletedAccountsListSearchParams(new URLSearchParams('sect=Nope')).sect).toEqual([])
+    expect(parseDeletedAccountsListSearchParams(new URLSearchParams('caste=slug-id')).caste).toEqual([])
   })
 })

@@ -4,7 +4,7 @@ import { formatDateTime, formatPercent } from '@/utils/format'
 
 describe('salesSummaryMetricLabel', () => {
   it('labels keys from every sales surface', () => {
-    expect(salesSummaryMetricLabel('sales_assigned_total')).toBe('My leads')
+    expect(salesSummaryMetricLabel('sales_assigned_total')).toBe('Leads in CRM')
     expect(salesSummaryMetricLabel('active_sales_live_pipeline')).toBe('Live pipeline')
     expect(salesSummaryMetricLabel('deleted_sales_follow_up_upcoming')).toBe('Follow-up next 7 days')
     expect(salesSummaryMetricLabel('sales_call_back_later')).toBe('Call back later')

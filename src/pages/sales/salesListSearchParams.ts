@@ -60,7 +60,6 @@ export interface SalesListUrlState {
   assignedToMe: '' | 'true'
   assignedToAdminId: string
   sort: '' | 'leadScore'
-  subscribedTri: '' | 'true' | 'false'
   verifiedTri: '' | 'true' | 'false'
   page: number
 }
@@ -92,7 +91,6 @@ export const defaultSalesListUrlState = (): SalesListUrlState => ({
   assignedToMe: '',
   assignedToAdminId: '',
   sort: '',
-  subscribedTri: '',
   verifiedTri: '',
   page: 0,
 })
@@ -117,10 +115,6 @@ export function parseSalesListSearchParams(searchParams: URLSearchParams): Sales
 
   const profileRaw = searchParams.get('profileStatus') ?? defaults.profileStatus
   const profileStatus = PROFILE.has(profileRaw) ? (profileRaw as SalesListUrlState['profileStatus']) : defaults.profileStatus
-
-  const sub = searchParams.get('subscribed')
-  const subscribedTri: SalesListUrlState['subscribedTri'] =
-    sub === 'true' || sub === 'false' ? sub : ''
 
   const ver = searchParams.get('verifiedProfile')
   const verifiedTri: SalesListUrlState['verifiedTri'] =
@@ -174,7 +168,6 @@ export function parseSalesListSearchParams(searchParams: URLSearchParams): Sales
     assignedToMe: parseTriFlag(searchParams.get('assignedToMe')),
     assignedToAdminId: searchParams.get('assignedToAdminId') ?? '',
     sort,
-    subscribedTri,
     verifiedTri,
     page: parsePage(searchParams.get('page')),
   }
@@ -215,7 +208,6 @@ export function toSalesListSearchParams(state: SalesListUrlState): URLSearchPara
   if (state.assignedToMe === 'true') p.set('assignedToMe', 'true')
   if (state.assignedToAdminId.trim()) p.set('assignedToAdminId', state.assignedToAdminId)
   if (state.sort === 'leadScore') p.set('sort', 'leadScore')
-  if (state.subscribedTri) p.set('subscribed', state.subscribedTri)
   if (state.verifiedTri) p.set('verifiedProfile', state.verifiedTri)
   if (state.page > 0) p.set('page', String(state.page))
 
@@ -254,7 +246,6 @@ export function salesListStateToApiFilters(parsed: SalesListUrlState, pageSize: 
     assignedToMe: parsed.assignedToMe === 'true' ? true : undefined,
     assignedToAdminId: parsed.assignedToAdminId.trim() || undefined,
     sort: parsed.sort === 'leadScore' ? 'leadScore' : undefined,
-    subscribed: parsed.subscribedTri === '' ? undefined : parsed.subscribedTri === 'true',
     verifiedProfile: parsed.verifiedTri === '' ? undefined : parsed.verifiedTri === 'true',
     page: parsed.page,
     size: pageSize,

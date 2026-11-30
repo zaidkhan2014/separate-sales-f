@@ -51,23 +51,23 @@ describe('vipListSearchParams', () => {
   it('round-trips sect and caste labels in URL', () => {
     const state = {
       ...defaultVipListUrlState(),
-      sect: 'Sunni (Hanafi)',
-      caste: 'Ansari',
+      sect: ['Sunni (Hanafi)'],
+      caste: ['Ansari'],
     }
     expect(roundTrip(state)).toEqual(state)
   })
 
   it('accepts known sect/caste labels and rejects unknown', () => {
-    expect(parseVipListSearchParams(new URLSearchParams('sect=Shia')).sect).toBe('Shia')
-    expect(parseVipListSearchParams(new URLSearchParams('caste=Syed')).caste).toBe('Syed')
-    expect(parseVipListSearchParams(new URLSearchParams('sect=Nope')).sect).toBe('')
-    expect(parseVipListSearchParams(new URLSearchParams('caste=slug-id')).caste).toBe('')
+    expect(parseVipListSearchParams(new URLSearchParams('sect=Shia')).sect).toEqual(['Shia'])
+    expect(parseVipListSearchParams(new URLSearchParams('caste=Syed')).caste).toEqual(['Syed'])
+    expect(parseVipListSearchParams(new URLSearchParams('sect=Nope')).sect).toEqual([])
+    expect(parseVipListSearchParams(new URLSearchParams('caste=slug-id')).caste).toEqual([])
   })
 
   it('maps sect/caste to API filters and omits Any', () => {
     expect(
-      vipListStateToApiFilters({ ...defaultVipListUrlState(), sect: 'Sufi', caste: 'Memon' }, 20),
-    ).toMatchObject({ sect: 'Sufi', caste: 'Memon' })
+      vipListStateToApiFilters({ ...defaultVipListUrlState(), sect: ['Sufi'], caste: ['Memon'] }, 20),
+    ).toMatchObject({ sect: ['Sufi'], caste: ['Memon'] })
     expect(vipListStateToApiFilters(defaultVipListUrlState(), 20).sect).toBeUndefined()
     expect(vipListStateToApiFilters(defaultVipListUrlState(), 20).caste).toBeUndefined()
   })

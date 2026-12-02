@@ -155,4 +155,21 @@ describe('deletedAccountsListSearchParams', () => {
     expect(parseDeletedAccountsListSearchParams(new URLSearchParams('sect=Nope')).sect).toEqual([])
     expect(parseDeletedAccountsListSearchParams(new URLSearchParams('caste=slug-id')).caste).toEqual([])
   })
+
+  it('round-trips platform and maps to API; omits Any', () => {
+    const state = {
+      ...defaultDeletedAccountsListUrlState(),
+      platform: 'IOS',
+    }
+    expect(roundTrip(state)).toEqual(state)
+    expect(deletedAccountsListStateToApiFilters(state, 20).platform).toBe('IOS')
+    expect(deletedAccountsListStateToApiFilters({ ...defaultDeletedAccountsListUrlState(), platform: '' }, 20).platform).toBeUndefined()
+  })
+
+  it('accepts known platform values and rejects unknown', () => {
+    expect(parseDeletedAccountsListSearchParams(new URLSearchParams('platform=ANDROID')).platform).toBe('ANDROID')
+    expect(parseDeletedAccountsListSearchParams(new URLSearchParams('platform=IOS')).platform).toBe('IOS')
+    expect(parseDeletedAccountsListSearchParams(new URLSearchParams('platform=ios')).platform).toBe('')
+    expect(parseDeletedAccountsListSearchParams(new URLSearchParams('platform=WINDOWS')).platform).toBe('')
+  })
 })

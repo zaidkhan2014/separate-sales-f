@@ -98,6 +98,21 @@ export function parseBioFilter(raw: string | null | undefined): '' | BioFilterOp
   return BIO_FILTER_SET.has(raw) ? (raw as BioFilterOption) : ''
 }
 
+/** Query filter for last known client platform (omit = Any). */
+export const PLATFORM_FILTER_OPTIONS = [
+  { value: 'ANDROID', label: 'Android' },
+  { value: 'IOS', label: 'iOS' },
+] as const
+
+export type PlatformFilterOption = (typeof PLATFORM_FILTER_OPTIONS)[number]['value']
+
+const PLATFORM_FILTER_SET = new Set<string>(PLATFORM_FILTER_OPTIONS.map((option) => option.value))
+
+export function parsePlatformFilter(raw: string | null | undefined): '' | PlatformFilterOption {
+  if (!raw) return ''
+  return PLATFORM_FILTER_SET.has(raw) ? (raw as PlatformFilterOption) : ''
+}
+
 /** Summary card labels keyed without the `sales_` / `active_sales_` / `deleted_sales_` prefix. */
 export const SALES_SUMMARY_METRIC_LABELS: Record<string, string> = {
   total_leads: 'Total leads',

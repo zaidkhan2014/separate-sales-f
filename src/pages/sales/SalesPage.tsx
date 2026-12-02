@@ -22,6 +22,7 @@ import { SalesSavedViews } from '@/pages/sales/SalesSavedViews'
 import {
   ADMIN_SALES_STATUS_FILTER_OPTIONS,
   BIO_FILTER_OPTIONS,
+  PLATFORM_FILTER_OPTIONS,
   PROFILE_CREATED_FOR_FILTER_OPTIONS,
   SALES_GENDER_OPTIONS,
   SALES_MARITAL_STATUS_OPTIONS,
@@ -314,6 +315,22 @@ export default function SalesPage() {
                 >
                   <option value="">Any</option>
                   {PROFILE_CREATED_FOR_FILTER_OPTIONS.map((option) => (
+                    <option key={option.value} value={option.value}>
+                      {option.label}
+                    </option>
+                  ))}
+                </Select>
+              </label>
+              <label className="block min-w-0 text-sm text-slate-600">
+                <span className="mb-1 block font-medium text-slate-800">Platform</span>
+                <Select
+                  id="sales-filter-platform"
+                  value={draft.platform}
+                  onChange={(event) => patchDraft({ platform: event.target.value, page: 0 })}
+                  aria-label="Filter by platform"
+                >
+                  <option value="">Any</option>
+                  {PLATFORM_FILTER_OPTIONS.map((option) => (
                     <option key={option.value} value={option.value}>
                       {option.label}
                     </option>

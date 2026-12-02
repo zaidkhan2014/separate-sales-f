@@ -1,6 +1,6 @@
 import type { AdminSalesStatus, ActiveSalesLeadsFilters, ProfileStatus } from '@/api/types'
 import { findFallbackCountryByIso2, findFallbackCountryByName } from '@/data/fallbackCountries'
-import { birthYearForLeadsApi, parseBioFilter, parseProfileCreatedForFilter, parseSalesGenders,
+import { birthYearForLeadsApi, parseBioFilter, parsePlatformFilter, parseProfileCreatedForFilter, parseSalesGenders,
   parseSalesMaritalStatuses } from '@/pages/sales/salesConstants'
 import {
   parseSalesEducationLabels,
@@ -42,6 +42,7 @@ export interface ActiveUsersListUrlState {
   caste: string[]
   profileCreatedFor: string
   bio: string
+  platform: string
   education: string[]
   profession: string[]
   country: string
@@ -72,6 +73,7 @@ export const defaultActiveUsersListUrlState = (): ActiveUsersListUrlState => ({
   caste: [],
   profileCreatedFor: '',
   bio: '',
+  platform: '',
   education: [],
   profession: [],
   country: '',
@@ -149,6 +151,7 @@ export function parseActiveUsersListSearchParams(searchParams: URLSearchParams):
     caste: parseSalesCasteLabels(searchParams.getAll('caste')),
     profileCreatedFor: parseProfileCreatedForFilter(searchParams.get('profileCreatedFor')),
     bio: parseBioFilter(searchParams.get('bio')),
+    platform: parsePlatformFilter(searchParams.get('platform')),
     education: parseSalesEducationLabels(searchParams.getAll('education')),
     profession: parseSalesProfessionLabels(searchParams.getAll('profession')),
     country,
@@ -183,6 +186,7 @@ export function toActiveUsersListSearchParams(state: ActiveUsersListUrlState): U
   for (const label of state.caste) p.append('caste', label)
   if (state.profileCreatedFor.trim()) p.set('profileCreatedFor', state.profileCreatedFor)
   if (state.bio.trim()) p.set('bio', state.bio)
+  if (state.platform.trim()) p.set('platform', state.platform)
   for (const label of state.education) {
     p.append('education', label)
   }
@@ -227,6 +231,7 @@ export function activeUsersListStateToApiFilters(
     caste: parsed.caste.length > 0 ? parsed.caste : undefined,
     profileCreatedFor: parseProfileCreatedForFilter(parsed.profileCreatedFor) || undefined,
     bio: parseBioFilter(parsed.bio) || undefined,
+    platform: parsePlatformFilter(parsed.platform) || undefined,
     education: parsed.education.length > 0 ? parsed.education : undefined,
     profession: parsed.profession.length > 0 ? parsed.profession : undefined,
     country: parsed.country.trim() || undefined,

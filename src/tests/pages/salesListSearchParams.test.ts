@@ -281,6 +281,23 @@ describe('salesListSearchParams', () => {
     expect(salesListStateToApiFilters({ ...defaultSalesListUrlState(), bio: '' }, 20).bio).toBeUndefined()
   })
 
+  it('round-trips platform and maps to API; omits Any', () => {
+    const state = {
+      ...defaultSalesListUrlState(),
+      platform: 'IOS',
+    }
+    expect(roundTrip(state)).toEqual(state)
+    expect(salesListStateToApiFilters(state, 20).platform).toBe('IOS')
+    expect(salesListStateToApiFilters({ ...defaultSalesListUrlState(), platform: '' }, 20).platform).toBeUndefined()
+  })
+
+  it('accepts known platform values and rejects unknown', () => {
+    expect(parseSalesListSearchParams(new URLSearchParams('platform=ANDROID')).platform).toBe('ANDROID')
+    expect(parseSalesListSearchParams(new URLSearchParams('platform=IOS')).platform).toBe('IOS')
+    expect(parseSalesListSearchParams(new URLSearchParams('platform=ios')).platform).toBe('')
+    expect(parseSalesListSearchParams(new URLSearchParams('platform=WINDOWS')).platform).toBe('')
+  })
+
   it('round-trips repeated education and profession labels', () => {
     const state = {
       ...defaultSalesListUrlState(),

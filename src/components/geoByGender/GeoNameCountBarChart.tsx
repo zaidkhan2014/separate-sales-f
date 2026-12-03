@@ -17,13 +17,16 @@ export function GeoNameCountBarChart({
   barColor,
   genderTotal,
 }: GeoNameCountBarChartProps) {
+  // 24px per row keeps 50 bars readable; never shorter than the original 384px (h-96).
+  const chartHeight = Math.max(384, data.length * 24)
+
   return (
     <Card>
       <CardHeader>
         <CardTitle>{title}</CardTitle>
         <p className="text-xs text-slate-500">{subtitle}</p>
       </CardHeader>
-      <CardContent className="h-96">
+      <CardContent style={{ height: chartHeight }}>
         {!data.length ? (
           <p className="flex h-full items-center justify-center text-sm text-slate-500">No data</p>
         ) : (

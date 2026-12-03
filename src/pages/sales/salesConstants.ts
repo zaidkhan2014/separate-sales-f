@@ -113,6 +113,21 @@ export function parsePlatformFilter(raw: string | null | undefined): '' | Platfo
   return PLATFORM_FILTER_SET.has(raw) ? (raw as PlatformFilterOption) : ''
 }
 
+/** Query filter: has the profile ever received an interest (omit = Any). */
+export const INTEREST_RECEIVED_FILTER_OPTIONS = [
+  { value: 'RECEIVED', label: 'Has received interest' },
+  { value: 'NONE', label: 'No interest received' },
+] as const
+
+export type InterestReceivedFilterOption = (typeof INTEREST_RECEIVED_FILTER_OPTIONS)[number]['value']
+
+const INTEREST_RECEIVED_FILTER_SET = new Set<string>(INTEREST_RECEIVED_FILTER_OPTIONS.map((option) => option.value))
+
+export function parseInterestReceivedFilter(raw: string | null | undefined): '' | InterestReceivedFilterOption {
+  if (!raw) return ''
+  return INTEREST_RECEIVED_FILTER_SET.has(raw) ? (raw as InterestReceivedFilterOption) : ''
+}
+
 /** Summary card labels keyed without the `sales_` / `active_sales_` / `deleted_sales_` prefix. */
 export const SALES_SUMMARY_METRIC_LABELS: Record<string, string> = {
   total_leads: 'Total leads',

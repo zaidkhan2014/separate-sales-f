@@ -6,7 +6,19 @@ import { GeoNameCountBarChart } from '@/components/geoByGender/GeoNameCountBarCh
 import { GENDER_CHART_COLORS } from '@/components/genderMonitoring/genderChartColors'
 import { Skeleton } from '@/components/ui/skeleton'
 
-const ALL_TIME_SUBTITLE = 'Approved + onboarded (includes deleted accounts) · all-time'
+const SUBTITLE_PREFIX = 'Approved + onboarded (includes deleted accounts)'
+
+function formatDay(iso: string) {
+  const date = new Date(iso)
+  return Number.isNaN(date.getTime()) ? iso : date.toLocaleDateString('en-IN', { dateStyle: 'medium' })
+}
+
+function buildGeoSubtitle(start?: string | null, end?: string | null) {
+  if (!start && !end) {
+    return `${SUBTITLE_PREFIX} · all-time`
+  }
+  return `${SUBTITLE_PREFIX} · ${start ? formatDay(start) : 'beginning'} to ${end ? formatDay(end) : 'now'}`
+}
 
 interface GeoByGenderSectionProps {
   query: UseQueryResult<AdminGeoByGenderResponse, Error>
@@ -41,21 +53,23 @@ export function GeoByGenderSection({ query }: GeoByGenderSectionProps) {
     return null
   }
 
+  const subtitle = buildGeoSubtitle(data.start, data.end)
+
   return (
     <div className="space-y-4">
-      <GeoByGenderKpiCards femaleTotal={data.femaleTotal} maleTotal={data.maleTotal} />
+      <GeoByGenderKpiCards femaleTotal={data.femaleTotal} maleTotal={data.maleTotal} subtitle={subtitle} />
 
       <div className="grid gap-4 xl:grid-cols-2">
         <GeoNameCountBarChart
           title="Top cities — Female"
-          subtitle={ALL_TIME_SUBTITLE}
+          subtitle={subtitle}
           data={data.cities.female}
           barColor={GENDER_CHART_COLORS.female}
           genderTotal={data.femaleTotal}
         />
         <GeoNameCountBarChart
           title="Top cities — Male"
-          subtitle={ALL_TIME_SUBTITLE}
+          subtitle={subtitle}
           data={data.cities.male}
           barColor={GENDER_CHART_COLORS.male}
           genderTotal={data.maleTotal}
@@ -65,14 +79,14 @@ export function GeoByGenderSection({ query }: GeoByGenderSectionProps) {
       <div className="grid gap-4 xl:grid-cols-2">
         <GeoNameCountBarChart
           title="Top states — Female"
-          subtitle={ALL_TIME_SUBTITLE}
+          subtitle={subtitle}
           data={data.states.female}
           barColor={GENDER_CHART_COLORS.female}
           genderTotal={data.femaleTotal}
         />
         <GeoNameCountBarChart
           title="Top states — Male"
-          subtitle={ALL_TIME_SUBTITLE}
+          subtitle={subtitle}
           data={data.states.male}
           barColor={GENDER_CHART_COLORS.male}
           genderTotal={data.maleTotal}

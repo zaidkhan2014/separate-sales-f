@@ -298,6 +298,24 @@ describe('salesListSearchParams', () => {
     expect(parseSalesListSearchParams(new URLSearchParams('platform=WINDOWS')).platform).toBe('')
   })
 
+  it('round-trips interestReceived and maps to API; omits Any', () => {
+    const state = {
+      ...defaultSalesListUrlState(),
+      interestReceived: 'RECEIVED',
+    }
+    expect(roundTrip(state)).toEqual(state)
+    expect(salesListStateToApiFilters(state, 20).interestReceived).toBe('RECEIVED')
+    expect(
+      salesListStateToApiFilters({ ...defaultSalesListUrlState(), interestReceived: '' }, 20).interestReceived,
+    ).toBeUndefined()
+  })
+
+  it('accepts known interestReceived values and rejects unknown', () => {
+    expect(parseSalesListSearchParams(new URLSearchParams('interestReceived=NONE')).interestReceived).toBe('NONE')
+    expect(parseSalesListSearchParams(new URLSearchParams('interestReceived=none')).interestReceived).toBe('')
+    expect(parseSalesListSearchParams(new URLSearchParams('interestReceived=MAYBE')).interestReceived).toBe('')
+  })
+
   it('round-trips repeated education and profession labels', () => {
     const state = {
       ...defaultSalesListUrlState(),

@@ -2,6 +2,11 @@ import { describe, expect, it } from 'vitest'
 import { adminEndpoints } from '@/api/endpoints'
 
 describe('adminEndpoints', () => {
+  it('exposes bank-transfer subscription endpoints', () => {
+    expect(adminEndpoints.subscriptions.plans).toBe('/api/admin/subscriptions/plans')
+    expect(adminEndpoints.subscriptions.grant('u1')).toBe('/api/admin/subscriptions/u1/grant')
+  })
+
   it('creates sales endpoints', () => {
     expect(adminEndpoints.sales.leads).toBe('/api/admin/sales/leads')
     expect(adminEndpoints.sales.detail('user-1')).toBe('/api/admin/sales/leads/user-1')

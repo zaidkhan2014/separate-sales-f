@@ -123,6 +123,9 @@ export interface AdminGeoByGenderResponse {
   femaleTotal: number
   cities: GeoGenderBreakdown
   states: GeoGenderBreakdown
+  /** Echo of the requested onboarding-completed range; absent/null means all-time. */
+  start?: string | null
+  end?: string | null
 }
 
 export type ProfileStatus = 'APPROVED' | 'PENDING' | 'REJECTED'
@@ -270,6 +273,7 @@ export interface ReviewQueueFilters {
 /** Query filter for profile bio presence (omit = Any). */
 export type BioFilter = 'AVAILABLE' | 'NOT_AVAILABLE'
 export type PlatformFilter = 'IOS' | 'ANDROID'
+export type InterestReceivedFilter = 'RECEIVED' | 'NONE'
 export type ContactPrivacy = 'PREMIUM' | 'PREFERENCE'
 export type MediaModerationState = 'PENDING_REVIEW' | 'APPROVED' | 'REJECTED'
 export type GalleryVisibility = 'OPEN' | 'BLUR_ALL' | 'SHOW_TO_LIKED'
@@ -844,6 +848,8 @@ export interface SalesLeadsFilters {
   bio?: BioFilter
   /** IOS | ANDROID — omit for Any */
   platform?: PlatformFilter
+  /** RECEIVED | NONE — omit for Any (Sales leads only) */
+  interestReceived?: InterestReceivedFilter
   /** Exact labels; send as repeated query params */
   education?: string[]
   /** Exact labels; send as repeated query params */
@@ -1004,4 +1010,46 @@ export interface VipFollowUpsFilters {
   assignedToMe?: boolean
   page?: number
   size?: number
+}
+
+/** Paywall v2 plan as returned by `GET /api/admin/subscriptions/plans`. */
+export interface AdminSubscriptionPlan {
+  id: string
+  tierCode: string | null
+  name: string
+  billingPeriod: 'WEEKLY' | 'MONTHLY' | string
+  billingPeriodCount: number
+  displayOrder: number
+  tierRank: number
+}
+
+export interface AdminSubscriptionPlanPeriod {
+  period: 'WEEKLY' | 'MONTHLY' | string
+  plans: AdminSubscriptionPlan[]
+}
+
+export interface AdminSubscriptionPlansResponse {
+  periods: AdminSubscriptionPlanPeriod[]
+}
+
+export interface AdminGrantSubscriptionRequest {
+  planId: string
+  /** Optional override; omit to end after one billing period. */
+  endAt?: string
+  reference?: string
+  note?: string
+}
+
+export interface AdminSubscriptionGrantResponse {
+  userId: string
+  subscriptionId: string
+  planId: string
+  planName: string
+  store: string
+  status: string
+  startAt: string
+  endAt: string
+  verifiedContactsRemaining: number
+  lifeTogetherAnalysisRemaining: number
+  subscribed: boolean
 }

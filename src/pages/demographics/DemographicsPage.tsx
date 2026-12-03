@@ -13,7 +13,7 @@ import { useAnalyticsFilters } from '@/hooks/useAnalyticsFilters'
 export default function DemographicsPage() {
   const { filters, setFilters } = useAnalyticsFilters('daily')
   const genderMonitoringQuery = useGenderMonitoringMetrics(filters)
-  const geoByGenderQuery = useGeoByGenderMetrics(20)
+  const geoByGenderQuery = useGeoByGenderMetrics({ start: filters.start, end: filters.end }, 50)
   const demographicsQuery = useDemographicsMetrics({
     start: filters.start,
     end: filters.end,
@@ -43,8 +43,8 @@ export default function DemographicsPage() {
       <div className="space-y-3 border-t border-slate-200 pt-6">
         <h2 className="text-lg font-semibold text-slate-900">Geo by gender</h2>
         <p className="text-sm text-slate-600">
-          All-time top cities and states ranked separately for Female and Male. Not affected by the date range
-          above.
+          Top 50 cities and states ranked separately for Female and Male, for profiles that completed onboarding
+          in the selected date range.
         </p>
         <GeoByGenderSection query={geoByGenderQuery} />
       </div>

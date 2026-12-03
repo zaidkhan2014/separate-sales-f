@@ -44,12 +44,12 @@ export function useGenderMonitoringMetrics(filters: GenderMonitoringFilters) {
   })
 }
 
-export function useGeoByGenderMetrics(limit = 20) {
+export function useGeoByGenderMetrics(filters: { start?: string; end?: string } = {}, limit = 50) {
   return useQuery({
-    queryKey: ['analytics', 'geo-by-gender', limit],
+    queryKey: ['analytics', 'geo-by-gender', filters.start, filters.end, limit],
     queryFn: async () => {
       const response = await adminClient.get<AdminGeoByGenderResponse>(adminEndpoints.analytics.geoByGender, {
-        params: cleanQueryParams({ limit }),
+        params: cleanQueryParams({ start: filters.start, end: filters.end, limit }),
       })
       return response.data
     },

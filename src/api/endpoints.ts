@@ -78,6 +78,10 @@ export const adminEndpoints = {
   salesMatched: {
     leads: `${ADMIN_API_BASE}/sales/matched/leads`,
   },
+  subscriptions: {
+    plans: `${ADMIN_API_BASE}/subscriptions/plans`,
+    grant: (userId: string) => `${ADMIN_API_BASE}/subscriptions/${userId}/grant`,
+  },
   vip: {
     leads: `${ADMIN_API_BASE}/vip/leads`,
     detail: (userId: string) => `${ADMIN_API_BASE}/vip/leads/${userId}`,

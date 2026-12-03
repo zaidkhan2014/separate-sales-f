@@ -2,7 +2,7 @@ import type { AccountStatus, AdminSalesStatus, ProfileStatus, SalesLeadsFilters 
 import { findFallbackCountryByIso2, findFallbackCountryByName } from '@/data/fallbackCountries'
 import {
   birthYearForLeadsApi,
-  parseBioFilter, parsePlatformFilter,
+  parseBioFilter, parseInterestReceivedFilter, parsePlatformFilter,
   parseProfileCreatedForFilter,
   parseSalesGenders,
   parseSalesMaritalStatuses,
@@ -50,6 +50,7 @@ export interface SalesListUrlState {
   profileCreatedFor: string
   bio: string
   platform: string
+  interestReceived: string
   education: string[]
   profession: string[]
   country: string
@@ -82,6 +83,7 @@ export const defaultSalesListUrlState = (): SalesListUrlState => ({
   profileCreatedFor: '',
   bio: '',
   platform: '',
+  interestReceived: '',
   education: [],
   profession: [],
   country: '',
@@ -160,6 +162,7 @@ export function parseSalesListSearchParams(searchParams: URLSearchParams): Sales
     profileCreatedFor: parseProfileCreatedForFilter(searchParams.get('profileCreatedFor')),
     bio: parseBioFilter(searchParams.get('bio')),
     platform: parsePlatformFilter(searchParams.get('platform')),
+    interestReceived: parseInterestReceivedFilter(searchParams.get('interestReceived')),
     education: parseSalesEducationLabels(searchParams.getAll('education')),
     profession: parseSalesProfessionLabels(searchParams.getAll('profession')),
     country,
@@ -197,6 +200,7 @@ export function toSalesListSearchParams(state: SalesListUrlState): URLSearchPara
   if (state.profileCreatedFor.trim()) p.set('profileCreatedFor', state.profileCreatedFor)
   if (state.bio.trim()) p.set('bio', state.bio)
   if (state.platform.trim()) p.set('platform', state.platform)
+  if (state.interestReceived.trim()) p.set('interestReceived', state.interestReceived)
   for (const label of state.education) {
     p.append('education', label)
   }
@@ -241,6 +245,7 @@ export function salesListStateToApiFilters(parsed: SalesListUrlState, pageSize: 
     profileCreatedFor: parseProfileCreatedForFilter(parsed.profileCreatedFor) || undefined,
     bio: parseBioFilter(parsed.bio) || undefined,
     platform: parsePlatformFilter(parsed.platform) || undefined,
+    interestReceived: parseInterestReceivedFilter(parsed.interestReceived) || undefined,
     education: parsed.education.length > 0 ? parsed.education : undefined,
     profession: parsed.profession.length > 0 ? parsed.profession : undefined,
     country: parsed.country.trim() || undefined,
